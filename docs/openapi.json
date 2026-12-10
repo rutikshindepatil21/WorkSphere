@@ -1,0 +1,82 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "WorkSphere API",
+    "version": "1.0.0"
+  },
+  "servers": [{"url": "http://localhost:4000/api/v1"}],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}
+    },
+    "responses": {
+      "ValidationError": {
+        "description": "Request validation failure",
+        "content": {
+          "application/json": {
+            "example": {
+              "error": {"code": "VALIDATION_ERROR", "message": "Safe validation description", "requestId": "uuid"}
+            }
+          }
+        }
+      }
+    }
+  },
+  "security": [{"bearerAuth": []}],
+  "paths": {
+    "/projects": {
+      "get": {
+        "summary": "List organization projects",
+        "parameters": [
+          {"name": "page", "in": "query", "schema": {"type": "integer", "minimum": 1, "default": 1}},
+          {"name": "limit", "in": "query", "schema": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}}
+        ],
+        "responses": {"200": {"description": "Paginated projects"}}
+      },
+      "post": {
+        "summary": "Create project",
+        "responses": {"201": {"description": "Created project"}, "400": {"$ref": "#/components/responses/ValidationError"}}
+      }
+    },
+    "/tasks/{id}": {
+      "patch": {
+        "summary": "Optimistically update task",
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "string"}}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {"expectedVersion": 1, "status": "done"}
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "Updated task"},
+          "409": {"description": "Stale version conflict"}
+        }
+      }
+    },
+    "/ai/answer": {
+      "post": {
+        "summary": "Request grounded project answer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "projectId": "uuid",
+                "question": "What might put the launch at risk?",
+                "evidence": ["Task is blocked"],
+                "idempotencyKey": "answer-project-uuid-v1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "Grounded or fallback answer"},
+          "503": {"description": "AI capability unavailable"}
+        }
+      }
+    }
+  }
+}

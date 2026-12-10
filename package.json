@@ -1,0 +1,41 @@
+{
+  "name": "worksphere",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "workspaces": [
+    "apps/api"
+  ],
+  "scripts": {
+    "dev": "next dev",
+    "dev:api": "npm run dev --workspace @worksphere/api",
+    "build": "next build",
+    "build:api": "npm run build --workspace @worksphere/api",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --test tests/**/*.test.mjs",
+    "test:api": "npm run test --workspace @worksphere/api",
+    "test:analytics": "python -m pytest apps/analytics/tests apps/processing/tests",
+    "validate": "npm run lint && npm run test && npm run test:api && npm run test:analytics"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.7",
+    "lucide-react": "^1.89.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}
